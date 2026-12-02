@@ -1,0 +1,1394 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Análisis Técnico y Despiece: Sonda Espacial Voyager 2 (NASA, 1977)</title>
+  <!-- Carga de Tailwind CSS para diseño responsivo y utilidades -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fuentes técnicas de Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    /* ==========================================================================
+       ESTILOS DE PLANO TÉCNICO AEROESPACIAL (NASA BLUEPRINT THEME)
+       ========================================================================== */
+    :root {
+      --bg-navy: #0a192f;
+      --bg-panel: #112240;
+      --bg-panel-hover: #1d3557;
+      --cyan-accent: #38bdf8;
+      --cyan-glow: rgba(56, 189, 248, 0.35);
+      --amber-accent: #fbbf24;
+      --emerald-accent: #34d399;
+      --rose-accent: #fb7185;
+      --text-main: #e2e8f0;
+      --text-muted: #94a3b8;
+      --grid-line: rgba(56, 189, 248, 0.08);
+      --grid-line-major: rgba(56, 189, 248, 0.16);
+    }
+
+    body {
+      background-color: var(--bg-navy);
+      color: var(--text-main);
+      font-family: 'Inter', sans-serif;
+      /* Cuadrícula técnica estilo papel de plano aeroespacial */
+      background-image: 
+        linear-gradient(to right, var(--grid-line-major) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line-major) 1px, transparent 1px),
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+      min-height: 100vh;
+    }
+
+    .font-tech {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Bordes y tarjetas estilo consola de ingeniería */
+    .blueprint-card {
+      background-color: rgba(17, 34, 64, 0.92);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4), inset 0 0 15px rgba(56, 189, 248, 0.05);
+      backdrop-filter: blur(6px);
+    }
+
+    .blueprint-border-corner {
+      position: relative;
+    }
+    .blueprint-border-corner::before,
+    .blueprint-border-corner::after {
+      content: '';
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-color: var(--cyan-accent);
+      border-style: solid;
+      pointer-events: none;
+    }
+    .blueprint-border-corner::before {
+      top: -1px;
+      left: -1px;
+      border-width: 2px 0 0 2px;
+    }
+    .blueprint-border-corner::after {
+      bottom: -1px;
+      right: -1px;
+      border-width: 0 2px 2px 0;
+    }
+
+    /* Animación de pulso para los puntos calientes (Hotspots) del SVG */
+    @keyframes pulseRing {
+      0% {
+        transform: scale(0.95);
+        opacity: 0.9;
+      }
+      70% {
+        transform: scale(1.65);
+        opacity: 0;
+      }
+      100% {
+        transform: scale(0.95);
+        opacity: 0;
+      }
+    }
+
+    .hotspot-group {
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .hotspot-pulse {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pulseRing 2.2s infinite cubic-bezier(0.215, 0.61, 0.355, 1);
+    }
+
+    .hotspot-group:hover .hotspot-circle,
+    .hotspot-group.active .hotspot-circle {
+      fill: var(--amber-accent);
+      stroke: #ffffff;
+      stroke-width: 2.5px;
+    }
+
+    .hotspot-group:hover .hotspot-text,
+    .hotspot-group.active .hotspot-text {
+      fill: #0a192f;
+      font-weight: 800;
+    }
+
+    .hotspot-group.active .hotspot-pulse {
+      stroke: var(--amber-accent);
+    }
+
+    /* Resaltado de piezas SVG al seleccionar */
+    .svg-part {
+      transition: filter 0.3s ease, opacity 0.3s ease;
+    }
+    .svg-part.highlighted {
+      filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.85));
+    }
+
+    /* Scrollbar personalizada estilo consola */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0a192f;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e3a8a;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #38bdf8;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-sky-500 selection:text-slate-900">
+
+  <!-- ==========================================================================
+       1. CABECERA INTERACTIVA (NASA MISSION HEADER)
+       ========================================================================== -->
+  <header class="border-b border-sky-400/30 bg-[#071224]/90 sticky top-0 z-30 backdrop-blur-md">
+    <div class="max-w-[1600px] mx-auto px-4 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      
+      <!-- Título y metadatos de la misión -->
+      <div class="flex items-start sm:items-center gap-3">
+        <!-- Emblema técnico SVG -->
+        <div class="w-11 h-11 rounded-lg border border-sky-400/60 bg-sky-950/60 flex items-center justify-center shrink-0 shadow-[0_0_12px_rgba(56,189,248,0.25)]">
+          <svg class="w-7 h-7 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="12" r="9" stroke-dasharray="3 2"/>
+            <path d="M5 12h14M12 5v14"/>
+            <circle cx="12" cy="12" r="3" fill="#38bdf8" fill-opacity="0.3"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="font-tech text-[11px] uppercase tracking-widest px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">
+              DOC-ID: JPL-VGR2-1977
+            </span>
+            <span class="font-tech text-xs text-amber-300">
+              ★ LANZAMIENTO: 20 AGO 1977
+            </span>
+          </div>
+          <h1 class="text-lg sm:text-xl md:text-2xl font-bold tracking-tight text-white mt-0.5">
+            Análisis Técnico y Despiece: <span class="text-sky-400">Sonda Espacial Voyager 2</span>
+          </h1>
+          <p class="text-xs text-slate-300 hidden sm:block">
+            Misión: Exploración del Sistema Solar Exterior (Júpiter, Saturno, Urano, Neptuno) y Espacio Interestelar
+          </p>
+        </div>
+      </div>
+
+      <!-- Selector de Modo (Exploración vs Desafío Quiz) -->
+      <div class="flex items-center gap-2 self-start lg:self-auto bg-slate-900/90 p-1.5 rounded-xl border border-sky-400/30">
+        <button id="btn-mode-explore" onclick="switchMode('explore')" 
+          class="font-tech text-xs sm:text-sm px-3.5 py-2 rounded-lg font-semibold transition-all flex items-center gap-2 bg-sky-500 text-slate-950 shadow-[0_0_15px_rgba(56,189,248,0.4)]">
+          <span>🔍</span> Modo Exploración
+        </button>
+        <button id="btn-mode-quiz" onclick="switchMode('quiz')" 
+          class="font-tech text-xs sm:text-sm px-3.5 py-2 rounded-lg font-semibold transition-all flex items-center gap-2 text-sky-300 hover:bg-sky-950/80">
+          <span>🎯</span> Modo Desafío (Quiz)
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- ==========================================================================
+       CONTENEDOR PRINCIPAL (3 COLUMNAS EN ESCRITORIO, APILADO EN MÓVIL)
+       ========================================================================== -->
+  <main class="max-w-[1600px] mx-auto px-3 sm:px-5 py-5">
+    
+    <!-- BARRA DE ESTADO DEL MODO DESAFÍO (Visible solo en Modo Quiz) -->
+    <section id="quiz-banner" class="hidden mb-5 blueprint-card blueprint-border-corner rounded-xl p-4 border-amber-400/50">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-tech text-xs font-bold uppercase px-2 py-0.5 rounded bg-amber-400/20 text-amber-300 border border-amber-400/40">
+              ENTRENAMIENTO DE INGENIERÍA NASA
+            </span>
+            <span id="quiz-progress-text" class="font-tech text-xs text-sky-300">Pregunta 1 de 8</span>
+          </div>
+          <h2 id="quiz-question-title" class="text-base sm:text-lg font-bold text-white mt-1.5">
+            Cargando desafío técnico...
+          </h2>
+          <p id="quiz-instruction" class="text-xs sm:text-sm text-sky-200 mt-0.5">
+            Haz clic directamente sobre el número correspondiente en el plano técnico o selecciona una opción.
+          </p>
+        </div>
+
+        <div class="flex items-center gap-4 shrink-0">
+          <div class="text-right">
+            <span class="block font-tech text-[11px] text-slate-400 uppercase">Puntuación</span>
+            <span id="quiz-score" class="font-tech text-xl font-bold text-emerald-400">0 / 8</span>
+          </div>
+          <button onclick="resetQuiz()" class="font-tech text-xs px-3 py-2 rounded-lg border border-sky-400/40 text-sky-300 hover:bg-sky-900/50 transition">
+            ↻ Reiniciar
+          </button>
+        </div>
+      </div>
+
+      <!-- Contenedor de opciones tipo test (para preguntas teóricas) o feedback -->
+      <div id="quiz-options-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 mt-4"></div>
+      <div id="quiz-feedback" class="hidden mt-3 p-3 rounded-lg font-tech text-xs sm:text-sm"></div>
+    </section>
+
+    <!-- GRID PRINCIPAL DE 12 COLUMNAS -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- ======================================================================
+           COLUMNA IZQUIERDA (3 cols): SECCIONES A y B DEL DESPIECE
+           ====================================================================== -->
+      <aside class="lg:col-span-3 space-y-4 order-2 lg:order-1">
+        
+        <!-- SECCIÓN A: COMPONENTES DE LA SONDA -->
+        <div class="blueprint-card blueprint-border-corner rounded-xl p-4">
+          <div class="flex items-center justify-between border-b border-sky-400/25 pb-2 mb-3">
+            <h2 class="font-tech text-xs sm:text-sm font-bold tracking-wider text-sky-400 uppercase">
+              A. Componentes de la Sonda
+            </h2>
+            <span class="font-tech text-[10px] text-slate-400">[01-08]</span>
+          </div>
+          <ul id="list-section-a" class="space-y-1.5">
+            <!-- Generado dinámicamente por JS -->
+          </ul>
+        </div>
+
+        <!-- SECCIÓN B: SISTEMAS DE SOPORTE Y ENSAMBLAJE -->
+        <div class="blueprint-card blueprint-border-corner rounded-xl p-4">
+          <div class="flex items-center justify-between border-b border-sky-400/25 pb-2 mb-3">
+            <h2 class="font-tech text-xs sm:text-sm font-bold tracking-wider text-sky-400 uppercase">
+              B. Soporte y Ensamblaje
+            </h2>
+            <span class="font-tech text-[10px] text-slate-400">[09-11]</span>
+          </div>
+          <ul id="list-section-b" class="space-y-1.5">
+            <!-- Generado dinámicamente por JS -->
+          </ul>
+        </div>
+
+      </aside>
+
+      <!-- ======================================================================
+           COLUMNA CENTRAL (6 cols): PLANO SVG INTERACTIVO + FICHA DE DETALLE
+           ====================================================================== -->
+      <section class="lg:col-span-6 space-y-4 order-1 lg:order-2">
+        
+        <!-- VISOR DEL PLANO TÉCNICO (SVG) -->
+        <div class="blueprint-card blueprint-border-corner rounded-xl p-3 sm:p-4 relative overflow-hidden">
+          <!-- Encabezado técnico del visor -->
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2 pb-2 border-b border-sky-400/20">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+              <span class="font-tech text-[11px] text-sky-300 uppercase tracking-wider">
+                VISTA ESQUEMÁTICA: SALA BLANCA DE PRUEBAS (JPL / KENNEDY SPACE CENTER)
+              </span>
+            </div>
+            <span class="font-tech text-[11px] text-slate-400">ESCALA: 1:25 | COTAS EN METROS</span>
+          </div>
+
+          <!-- SVG INTERACTIVO DE ALTA PRECISIÓN -->
+          <div class="w-full bg-[#071326] rounded-lg border border-sky-400/25 p-1 sm:p-2 relative">
+            <svg id="voyager-blueprint-svg" viewBox="0 0 820 620" class="w-full h-auto select-none" role="img" aria-label="Plano técnico interactivo de la sonda Voyager 2 en el hangar">
+              <defs>
+                <!-- Patrón de rayado técnico para cortes estructurales -->
+                <pattern id="hatch" width="8" height="8" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+                  <line x1="0" y1="0" x2="0" y2="8" stroke="#38bdf8" stroke-width="1" stroke-opacity="0.25" />
+                </pattern>
+                <!-- Gradiente metálico manta térmica dorada -->
+                <linearGradient id="goldFoil" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.75"/>
+                  <stop offset="50%" stop-color="#fbbf24" stop-opacity="0.45"/>
+                  <stop offset="100%" stop-color="#b45309" stop-opacity="0.8"/>
+                </linearGradient>
+                <!-- Gradiente plato antena -->
+                <linearGradient id="dishGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.22"/>
+                  <stop offset="100%" stop-color="#0284c7" stop-opacity="0.08"/>
+                </linearGradient>
+              </defs>
+
+              <!-- ============================================================
+                   CAPA 1: ENTORNO DEL HANGAR / SALA BLANCA (Fondo técnico)
+                   ============================================================ -->
+              <g id="layer-hangar">
+                <!-- Marco interior del hangar -->
+                <rect x="20" y="20" width="780" height="560" fill="none" stroke="#38bdf8" stroke-width="1" stroke-opacity="0.35"/>
+                
+                <!-- 14. Puerta Gigante del Hangar (Fondo derecho) -->
+                <g id="part-14" class="svg-part">
+                  <rect x="560" y="55" width="180" height="475" fill="url(#hatch)" stroke="#38bdf8" stroke-width="1.5" stroke-opacity="0.5"/>
+                  <line x1="650" y1="55" x2="650" y2="530" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="6 4" stroke-opacity="0.6"/>
+                  <!-- Paneles de la compuerta -->
+                  <rect x="575" y="75" width="60" height="90" fill="none" stroke="#38bdf8" stroke-opacity="0.35"/>
+                  <rect x="665" y="75" width="60" height="90" fill="none" stroke="#38bdf8" stroke-opacity="0.35"/>
+                  <text x="650" y="48" fill="#7dd3fc" font-family="JetBrains Mono" font-size="9" text-anchor="middle" opacity="0.8">COMPUERTA SALA LIMPIA ISO-5</text>
+                </g>
+
+                <!-- 15. Iluminación y Control (Focos industriales y panel ambiental) -->
+                <g id="part-15" class="svg-part">
+                  <!-- Focos superiores -->
+                  <polygon points="140,20 170,20 162,38 148,38" fill="#38bdf8" fill-opacity="0.3" stroke="#38bdf8"/>
+                  <line x1="155" y1="38" x2="110" y2="140" stroke="#38bdf8" stroke-opacity="0.15" stroke-dasharray="3 3"/>
+                  <line x1="155" y1="38" x2="200" y2="140" stroke="#38bdf8" stroke-opacity="0.15" stroke-dasharray="3 3"/>
+                  
+                  <polygon points="650,20 680,20 672,38 658,38" fill="#38bdf8" fill-opacity="0.3" stroke="#38bdf8"/>
+                  <!-- Panel de sensores ambientales en pared -->
+                  <rect x="748" y="210" width="36" height="58" rx="3" fill="#0f294a" stroke="#38bdf8" stroke-width="1.5"/>
+                  <circle cx="766" cy="226" r="4" fill="#34d399"/>
+                  <line x1="755" y1="240" x2="777" y2="240" stroke="#38bdf8" stroke-width="1"/>
+                  <line x1="755" y1="248" x2="772" y2="248" stroke="#38bdf8" stroke-width="1"/>
+                  <line x1="755" y1="256" x2="775" y2="256" stroke="#38bdf8" stroke-width="1"/>
+                </g>
+
+                <!-- 16. Conductos y Cables de Telemetría en tierra -->
+                <g id="part-16" class="svg-part">
+                  <path d="M 395 360 C 440 410, 520 440, 580 510 L 730 510" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5 3"/>
+                  <path d="M 390 368 C 435 420, 515 450, 575 518 L 730 518" fill="none" stroke="#fbbf24" stroke-width="1.5" stroke-opacity="0.8"/>
+                  <!-- Consola de telemetría en suelo derecho -->
+                  <rect x="685" y="485" width="55" height="45" rx="2" fill="#0f294a" stroke="#38bdf8" stroke-width="1.5"/>
+                  <rect x="692" y="492" width="24" height="14" fill="#38bdf8" fill-opacity="0.25" stroke="#38bdf8"/>
+                </g>
+
+                <!-- 13. Escalera de Acceso Móvil -->
+                <g id="part-13" class="svg-part">
+                  <!-- Estructura metálica escalera -->
+                  <line x1="485" y1="255" x2="525" y2="530" stroke="#94a3b8" stroke-width="2.5"/>
+                  <line x1="515" y1="255" x2="555" y2="530" stroke="#94a3b8" stroke-width="2.5"/>
+                  <!-- Peldaños -->
+                  <line x1="489" y1="285" x2="519" y2="285" stroke="#94a3b8" stroke-width="1.8"/>
+                  <line x1="494" y1="315" x2="524" y2="315" stroke="#94a3b8" stroke-width="1.8"/>
+                  <line x1="498" y1="345" x2="528" y2="345" stroke="#94a3b8" stroke-width="1.8"/>
+                  <line x1="503" y1="375" x2="533" y2="375" stroke="#94a3b8" stroke-width="1.8"/>
+                  <line x1="507" y1="405" x2="537" y2="405" stroke="#94a3b8" stroke-width="1.8"/>
+                  <line x1="512" y1="435" x2="542" y2="435" stroke="#94a3b8" stroke-width="1.8"/>
+                  <line x1="516" y1="465" x2="546" y2="465" stroke="#94a3b8" stroke-width="1.8"/>
+                  <line x1="521" y1="495" x2="551" y2="495" stroke="#94a3b8" stroke-width="1.8"/>
+                  <!-- Plataforma superior -->
+                  <rect x="465" y="245" width="55" height="10" fill="none" stroke="#94a3b8" stroke-width="1.8"/>
+                </g>
+
+                <!-- 12. Personal Técnico con trajes estériles EPI (Bunny Suits) -->
+                <g id="part-12" class="svg-part">
+                  <!-- Ingeniero 1 (en escalera) -->
+                  <g transform="translate(492, 195)">
+                    <circle cx="12" cy="10" r="7" fill="#e2e8f0" stroke="#38bdf8" stroke-width="1.2"/>
+                    <rect x="7" y="8" width="10" height="4" rx="1" fill="#0a192f"/> <!-- Visor -->
+                    <path d="M 4 19 L 20 19 L 22 45 L 2 45 Z" fill="#e2e8f0" stroke="#38bdf8" stroke-width="1.2"/>
+                    <line x1="4" y1="24" x2="-15" y2="20" stroke="#e2e8f0" stroke-width="3.5" stroke-linecap="round"/>
+                  </g>
+                  <!-- Ingeniero 2 (en suelo junto a soporte) -->
+                  <g transform="translate(575, 438)">
+                    <circle cx="14" cy="12" r="8" fill="#e2e8f0" stroke="#38bdf8" stroke-width="1.2"/>
+                    <rect x="8" y="9" width="11" height="4.5" rx="1" fill="#0a192f"/>
+                    <path d="M 4 22 L 24 22 L 26 62 L 2 62 Z" fill="#e2e8f0" stroke="#38bdf8" stroke-width="1.2"/>
+                    <line x1="8" y1="62" x2="8" y2="90" stroke="#e2e8f0" stroke-width="4.5"/>
+                    <line x1="20" y1="62" x2="20" y2="90" stroke="#e2e8f0" stroke-width="4.5"/>
+                    <!-- Tablet técnica en mano -->
+                    <rect x="-8" y="34" width="14" height="10" fill="#38bdf8" stroke="#ffffff" stroke-width="1"/>
+                  </g>
+                </g>
+
+                <!-- Línea de suelo del hangar -->
+                <line x1="35" y1="530" x2="785" y2="530" stroke="#38bdf8" stroke-width="2"/>
+              </g>
+
+              <!-- ============================================================
+                   CAPA 2: SISTEMAS DE SOPORTE Y ENSAMBLAJE EN TIERRA
+                   ============================================================ -->
+              <g id="layer-support">
+                <!-- 9. Soporte de Transporte (Carro móvil con ruedas) -->
+                <g id="part-9" class="svg-part">
+                  <rect x="190" y="472" width="320" height="24" rx="3" fill="#1e3a5f" stroke="#38bdf8" stroke-width="2"/>
+                  <line x1="210" y1="484" x2="490" y2="484" stroke="#38bdf8" stroke-dasharray="8 4" stroke-opacity="0.7"/>
+                  <!-- Ruedas industriales -->
+                  <circle cx="230" cy="512" r="17" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/>
+                  <circle cx="230" cy="512" r="6" fill="#38bdf8"/>
+                  <circle cx="470" cy="512" r="17" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/>
+                  <circle cx="470" cy="512" r="6" fill="#38bdf8"/>
+                </g>
+
+                <!-- 11. Amortiguadores y Topes de Seguridad -->
+                <g id="part-11" class="svg-part">
+                  <!-- Topes amarillos junto a ruedas y patas hidráulicas -->
+                  <polygon points="198,530 212,530 208,518 202,518" fill="#fbbf24" stroke="#ffffff" stroke-width="1"/>
+                  <polygon points="488,530 502,530 498,518 492,518" fill="#fbbf24" stroke="#ffffff" stroke-width="1"/>
+                  <!-- Amortiguadores verticales -->
+                  <rect x="275" y="452" width="14" height="20" fill="#0f294a" stroke="#fbbf24" stroke-width="1.5"/>
+                  <rect x="411" y="452" width="14" height="20" fill="#0f294a" stroke="#fbbf24" stroke-width="1.5"/>
+                </g>
+
+                <!-- 10. Adaptador de Acoplamiento (Anillo troncocónico al cohete Titán IIIE) -->
+                <g id="part-10" class="svg-part">
+                  <polygon points="295,415 405,415 425,452 275,452" fill="url(#hatch)" stroke="#38bdf8" stroke-width="2"/>
+                  <line x1="315" y1="415" x2="300" y2="452" stroke="#38bdf8" stroke-width="1.2"/>
+                  <line x1="350" y1="415" x2="350" y2="452" stroke="#38bdf8" stroke-width="1.2"/>
+                  <line x1="385" y1="415" x2="400" y2="452" stroke="#38bdf8" stroke-width="1.2"/>
+                </g>
+              </g>
+
+              <!-- ============================================================
+                   CAPA 3: SONDA ESPACIAL VOYAGER 2 (COMPONENTES PRINCIPALES)
+                   ============================================================ -->
+              <g id="layer-voyager">
+                
+                <!-- 5. Generadores Termoeléctricos de Radioisótopos (RTG - Brazo izquierdo) -->
+                <g id="part-5" class="svg-part">
+                  <!-- Puntales de sujeción del brazo RTG -->
+                  <line x1="295" y1="265" x2="220" y2="335" stroke="#38bdf8" stroke-width="2"/>
+                  <line x1="295" y1="315" x2="220" y2="365" stroke="#38bdf8" stroke-width="2"/>
+                  <line x1="220" y1="280" x2="220" y2="415" stroke="#94a3b8" stroke-width="3"/>
+                  <!-- 3 cilindros RTG MHW-RTG -->
+                  <rect x="204" y="285" width="32" height="36" rx="3" fill="#1e293b" stroke="#fbbf24" stroke-width="2"/>
+                  <line x1="204" y1="295" x2="236" y2="295" stroke="#fbbf24" stroke-width="1"/>
+                  <line x1="204" y1="311" x2="236" y2="311" stroke="#fbbf24" stroke-width="1"/>
+
+                  <rect x="204" y="328" width="32" height="36" rx="3" fill="#1e293b" stroke="#fbbf24" stroke-width="2"/>
+                  <line x1="204" y1="338" x2="236" y2="338" stroke="#fbbf24" stroke-width="1"/>
+                  <line x1="204" y1="354" x2="236" y2="354" stroke="#fbbf24" stroke-width="1"/>
+
+                  <rect x="204" y="371" width="32" height="36" rx="3" fill="#1e293b" stroke="#fbbf24" stroke-width="2"/>
+                  <line x1="204" y1="381" x2="236" y2="381" stroke="#fbbf24" stroke-width="1"/>
+                  <line x1="204" y1="397" x2="236" y2="397" stroke="#fbbf24" stroke-width="1"/>
+                </g>
+
+                <!-- 3. Plataforma de Escaneo (Scan Platform - Brazo derecho con cámaras) -->
+                <g id="part-3" class="svg-part">
+                  <!-- Estructura reticulada derecha -->
+                  <polyline points="405,235 470,220 470,275 405,265" fill="none" stroke="#38bdf8" stroke-width="2"/>
+                  <line x1="405" y1="235" x2="470" y2="275" stroke="#38bdf8" stroke-width="1"/>
+                  <line x1="470" y1="220" x2="405" y2="265" stroke="#38bdf8" stroke-width="1"/>
+                  <!-- Cabezal óptico: Cámaras ISS, espectrómetros IRIS y UVS -->
+                  <rect x="458" y="200" width="28" height="24" rx="2" fill="#0f294a" stroke="#38bdf8" stroke-width="2"/>
+                  <circle cx="472" cy="212" r="6" fill="#38bdf8" fill-opacity="0.4" stroke="#ffffff" stroke-width="1.2"/>
+                  <rect x="462" y="228" width="22" height="16" rx="2" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+                </g>
+
+                <!-- 4. Detector de Partículas (LECP - Low Energy Charged Particles) -->
+                <g id="part-4" class="svg-part">
+                  <rect x="405" y="275" width="34" height="22" rx="2" fill="#0f294a" stroke="#34d399" stroke-width="2"/>
+                  <circle cx="430" cy="286" r="5" fill="#34d399" fill-opacity="0.4" stroke="#34d399"/>
+                </g>
+
+                <!-- 2. Bus Decagonal (Cuerpo principal de 10 lados) -->
+                <g id="part-2" class="svg-part">
+                  <!-- Estructura principal del bus -->
+                  <polygon points="285,220 415,220 425,275 415,320 285,320 275,275" fill="#112240" stroke="#38bdf8" stroke-width="2.5"/>
+                  <!-- Compartimentos electrónicos internos visibles en plano -->
+                  <rect x="295" y="232" width="32" height="75" fill="#0a192f" stroke="#38bdf8" stroke-width="1.2"/>
+                  <rect x="334" y="232" width="32" height="75" fill="#0a192f" stroke="#38bdf8" stroke-width="1.2"/>
+                  <rect x="373" y="232" width="32" height="75" fill="#0a192f" stroke="#38bdf8" stroke-width="1.2"/>
+                  <!-- Representación simbólica del Disco de Oro (Golden Record) en el lateral del bus -->
+                  <circle cx="350" cy="270" r="14" fill="#fbbf24" fill-opacity="0.35" stroke="#fbbf24" stroke-width="1.8"/>
+                  <circle cx="350" cy="270" r="4" fill="#fbbf24"/>
+                </g>
+
+                <!-- 6. Mantas Térmicas (MLI - Faldón dorado/plateado inferior) -->
+                <g id="part-6" class="svg-part">
+                  <polygon points="288,320 412,320 432,395 268,395" fill="url(#goldFoil)" stroke="#fbbf24" stroke-width="2"/>
+                  <!-- Pliegues técnicos de aislamiento multicapa -->
+                  <line x1="315" y1="320" x2="305" y2="395" stroke="#fef3c7" stroke-width="1" stroke-opacity="0.6"/>
+                  <line x1="350" y1="320" x2="350" y2="395" stroke="#fef3c7" stroke-width="1" stroke-opacity="0.6"/>
+                  <line x1="385" y1="320" x2="395" y2="395" stroke="#fef3c7" stroke-width="1" stroke-opacity="0.6"/>
+                  <ellipse cx="350" cy="395" rx="82" ry="10" fill="#b45309" fill-opacity="0.5" stroke="#fbbf24" stroke-width="1.5"/>
+                </g>
+
+                <!-- 7. Propulsores de Hidracina (Control de actitud y orientación) -->
+                <g id="part-7" class="svg-part">
+                  <!-- Toberas laterales izquierda y derecha -->
+                  <polygon points="275,295 260,290 260,304 275,300" fill="#38bdf8" stroke="#ffffff" stroke-width="1"/>
+                  <polygon points="425,295 440,290 440,304 425,300" fill="#38bdf8" stroke="#ffffff" stroke-width="1"/>
+                  <!-- Toberas inferiores -->
+                  <polygon points="280,382 266,390 274,398 286,388" fill="#38bdf8" stroke="#ffffff" stroke-width="1"/>
+                  <polygon points="420,382 434,390 426,398 414,388" fill="#38bdf8" stroke="#ffffff" stroke-width="1"/>
+                </g>
+
+                <!-- 1. Antena de Alta Ganancia (Plato Parabólico de 3.7m) -->
+                <g id="part-1" class="svg-part">
+                  <!-- Parábola principal -->
+                  <path d="M 185 155 Q 350 245 515 155" fill="url(#dishGrad)" stroke="#38bdf8" stroke-width="3"/>
+                  <ellipse cx="350" cy="155" rx="165" ry="34" fill="url(#dishGrad)" stroke="#38bdf8" stroke-width="2.5"/>
+                  <!-- Costillas radiales estructurales del plato -->
+                  <line x1="350" y1="189" x2="240" y2="132" stroke="#38bdf8" stroke-width="1" stroke-opacity="0.45"/>
+                  <line x1="350" y1="189" x2="460" y2="132" stroke="#38bdf8" stroke-width="1" stroke-opacity="0.45"/>
+                  <line x1="350" y1="189" x2="350" y2="121" stroke="#38bdf8" stroke-width="1" stroke-opacity="0.45"/>
+                </g>
+
+                <!-- 8. Antena de Baja Ganancia y Subreflector Banda S (Trípode superior) -->
+                <g id="part-8" class="svg-part">
+                  <!-- Trípode de soporte -->
+                  <line x1="295" y1="168" x2="350" y2="95" stroke="#e2e8f0" stroke-width="2"/>
+                  <line x1="405" y1="168" x2="350" y2="95" stroke="#e2e8f0" stroke-width="2"/>
+                  <line x1="350" y1="182" x2="350" y2="95" stroke="#e2e8f0" stroke-width="1.8"/>
+                  <!-- Subreflector y mástil de antena de baja ganancia -->
+                  <polygon points="334,112 366,112 358,98 342,98" fill="#0f294a" stroke="#38bdf8" stroke-width="2"/>
+                  <line x1="350" y1="98" x2="350" y2="72" stroke="#fbbf24" stroke-width="2.5"/>
+                  <circle cx="350" cy="70" r="4" fill="#fbbf24"/>
+                </g>
+
+              </g>
+
+              <!-- ============================================================
+                   CAPA 4: COTAS TÉCNICAS (DIMENSIONES REALES)
+                   ============================================================ -->
+              <g id="layer-dimensions" font-family="JetBrains Mono" font-size="11" fill="#38bdf8">
+                <!-- Cota Horizontal: Diámetro Antena = 3.70 m -->
+                <line x1="185" y1="52" x2="515" y2="52" stroke="#38bdf8" stroke-width="1.2"/>
+                <line x1="185" y1="46" x2="185" y2="145" stroke="#38bdf8" stroke-width="1" stroke-dasharray="3 3" stroke-opacity="0.6"/>
+                <line x1="515" y1="46" x2="515" y2="145" stroke="#38bdf8" stroke-width="1" stroke-dasharray="3 3" stroke-opacity="0.6"/>
+                <polygon points="185,52 193,49 193,55" fill="#38bdf8"/>
+                <polygon points="515,52 507,49 507,55" fill="#38bdf8"/>
+                <rect x="292" y="42" width="116" height="18" rx="3" fill="#0a192f" stroke="#38bdf8" stroke-width="1"/>
+                <text x="350" y="55" text-anchor="middle" font-weight="bold">Ø 3.70 m (ANTENA)</text>
+
+                <!-- Cota Vertical: Altura Total en Soporte = ~4.70 m -->
+                <line x1="115" y1="70" x2="115" y2="530" stroke="#38bdf8" stroke-width="1.2"/>
+                <line x1="108" y1="70" x2="340" y2="70" stroke="#38bdf8" stroke-width="1" stroke-dasharray="3 3" stroke-opacity="0.6"/>
+                <line x1="108" y1="530" x2="185" y2="530" stroke="#38bdf8" stroke-width="1" stroke-dasharray="3 3" stroke-opacity="0.6"/>
+                <polygon points="115,70 112,78 118,78" fill="#38bdf8"/>
+                <polygon points="115,530 112,522 118,522" fill="#38bdf8"/>
+                <rect x="52" y="285" width="124" height="22" rx="3" fill="#0a192f" stroke="#38bdf8" stroke-width="1"/>
+                <text x="114" y="300" text-anchor="middle" font-weight="bold">ALT: ~4.70 m</text>
+              </g>
+
+              <!-- ============================================================
+                   CAPA 5: PUNTOS CALIENTES INTERACTIVOS (HOTSPOTS 1 - 16)
+                   Generados y enlazados por JavaScript para máxima precisión
+                   ============================================================ -->
+              <g id="hotspots-layer"></g>
+
+            </svg>
+          </div>
+
+          <!-- Leyenda rápida inferior -->
+          <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] font-tech text-slate-300">
+            <div class="flex items-center gap-3">
+              <span class="flex items-center gap-1.5">
+                <span class="w-3 h-3 rounded-full bg-sky-400 inline-block border border-white"></span> Punto de inspección
+              </span>
+              <span class="flex items-center gap-1.5">
+                <span class="w-3 h-3 rounded-full bg-amber-400 inline-block border border-white"></span> Componente activo
+              </span>
+            </div>
+            <span class="text-sky-300">💡 Haz clic en cualquier número (1-16) para inspeccionar</span>
+          </div>
+        </div>
+
+        <!-- ====================================================================
+             4. FICHA DE DETALLE DINÁMICA (INSPECTOR TÉCNICO)
+             ==================================================================== -->
+        <div id="detail-card" class="blueprint-card blueprint-border-corner rounded-xl p-4 sm:p-5 transition-all">
+          <div class="flex flex-wrap items-start justify-between gap-2 border-b border-sky-400/25 pb-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span id="detail-badge" class="font-tech text-xs font-bold px-2.5 py-0.5 rounded bg-amber-400 text-slate-950">
+                  COMPONENTE #01
+                </span>
+                <span id="detail-category" class="font-tech text-xs text-sky-400 uppercase tracking-wider">
+                  A. COMPONENTES DE LA SONDA
+                </span>
+              </div>
+              <h3 id="detail-title" class="text-lg sm:text-xl font-bold text-white mt-1.5">
+                Antena de Alta Ganancia
+              </h3>
+              <p id="detail-nasa-term" class="font-tech text-xs text-sky-300 mt-0.5">
+                Término NASA: High-Gain Antenna (HGA) — Plato parabólico de 3.7 m
+              </p>
+            </div>
+            
+            <!-- Navegación rápida Anterior / Siguiente -->
+            <div class="flex items-center gap-1.5">
+              <button onclick="navigateComponent(-1)" title="Componente anterior"
+                class="font-tech text-xs px-2.5 py-1.5 rounded bg-slate-800 hover:bg-sky-900 text-sky-300 border border-sky-400/30 transition">
+                ◀ Ant.
+              </button>
+              <button onclick="navigateComponent(1)" title="Siguiente componente"
+                class="font-tech text-xs px-2.5 py-1.5 rounded bg-slate-800 hover:bg-sky-900 text-sky-300 border border-sky-400/30 transition">
+                Sig. ▶
+              </button>
+            </div>
+          </div>
+
+          <div class="mt-3.5 space-y-3">
+            <div>
+              <h4 class="font-tech text-xs font-semibold uppercase text-slate-400 mb-1">
+                ⚙ Función Principal (Ingeniería):
+              </h4>
+              <p id="detail-description" class="text-sm sm:text-base text-slate-200 leading-relaxed">
+                Es el gran plato parabólico blanco de 3.7 metros de diámetro que corona la sonda. Actúa como un megáfono y oído ultra-sensible que envía fotografías y datos científicos hacia las antenas de la Red del Espacio Profundo (DSN) en la Tierra y recibe instrucciones desde el control de misión.
+              </p>
+            </div>
+
+            <div class="bg-sky-950/60 border-l-4 border-amber-400 rounded-r-lg p-3">
+              <h4 class="font-tech text-xs font-bold uppercase text-amber-300 mb-1">
+                💡 ¿Sabías que...? (Dato Curioso)
+              </h4>
+              <p id="detail-funfact" class="text-xs sm:text-sm text-sky-100 leading-relaxed">
+                ¡La señal de radio de la Voyager 2 tarda hoy más de 19 horas en llegar a la Tierra viajando a la velocidad de la luz, y llega con una potencia 20 mil millones de veces menor que la de un reloj de pulsera digital!
+              </p>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ======================================================================
+           COLUMNA DERECHA (3 cols): SECCIONES C y D DEL DESPIECE
+           ====================================================================== -->
+      <aside class="lg:col-span-3 space-y-4 order-3">
+        
+        <!-- SECCIÓN C: ENTORNO DEL HANGAR / SALA BLANCA -->
+        <div class="blueprint-card blueprint-border-corner rounded-xl p-4">
+          <div class="flex items-center justify-between border-b border-sky-400/25 pb-2 mb-3">
+            <h2 class="font-tech text-xs sm:text-sm font-bold tracking-wider text-sky-400 uppercase">
+              C. Entorno Sala Blanca
+            </h2>
+            <span class="font-tech text-[10px] text-slate-400">[12-16]</span>
+          </div>
+          <ul id="list-section-c" class="space-y-1.5">
+            <!-- Generado dinámicamente por JS -->
+          </ul>
+        </div>
+
+        <!-- SECCIÓN D: DIMENSIONES Y DATOS CURIOSOS -->
+        <div class="blueprint-card blueprint-border-corner rounded-xl p-4">
+          <div class="flex items-center justify-between border-b border-sky-400/25 pb-2 mb-3">
+            <h2 class="font-tech text-xs sm:text-sm font-bold tracking-wider text-sky-400 uppercase">
+              D. Dimensiones y Récords
+            </h2>
+            <span class="font-tech text-[10px] text-amber-300">DATOS</span>
+          </div>
+
+          <!-- Tabla técnica de especificaciones -->
+          <div class="grid grid-cols-2 gap-2 font-tech text-xs mb-3">
+            <div class="bg-slate-900/80 p-2.5 rounded-lg border border-sky-400/20">
+              <span class="block text-[10px] text-slate-400">DIÁMETRO ANTENA</span>
+              <span class="text-sm font-bold text-sky-300">3.70 metros</span>
+            </div>
+            <div class="bg-slate-900/80 p-2.5 rounded-lg border border-sky-400/20">
+              <span class="block text-[10px] text-slate-400">ALTURA EN SOPORTE</span>
+              <span class="text-sm font-bold text-sky-300">~4.70 metros</span>
+            </div>
+            <div class="bg-slate-900/80 p-2.5 rounded-lg border border-sky-400/20">
+              <span class="block text-[10px] text-slate-400">MASA TOTAL</span>
+              <span class="text-sm font-bold text-emerald-400">721.9 kg</span>
+            </div>
+            <div class="bg-slate-900/80 p-2.5 rounded-lg border border-sky-400/20">
+              <span class="block text-[10px] text-slate-400">VELOCIDAD ACTUAL</span>
+              <span class="text-sm font-bold text-amber-300">~15.3 km/s</span>
+            </div>
+          </div>
+
+          <!-- Nota educativa sobre el Disco de Oro (Golden Record) -->
+          <div class="bg-gradient-to-br from-amber-500/15 to-sky-900/30 border border-amber-400/40 rounded-lg p-3">
+            <div class="flex items-center gap-2 mb-1.5">
+              <span class="text-lg">📀</span>
+              <h3 class="font-tech text-xs font-bold text-amber-300 uppercase">
+                El Disco de Oro de las Voyager
+              </h3>
+            </div>
+            <p class="text-xs text-slate-200 leading-relaxed">
+              Adosado al exterior del <strong>Bus Decagonal (#2)</strong> viaja un disco de cobre bañado en oro de 30 cm con sonidos de la Tierra, saludos en 55 idiomas, música (desde Bach hasta Chuck Berry) y 115 imágenes codificadas, diseñado como una "botella lanzada al océano cósmico" para posibles civilizaciones extraterrestres.
+            </p>
+          </div>
+        </div>
+
+      </aside>
+
+    </div>
+  </main>
+
+  <!-- ==========================================================================
+       MODAL DE DIPLOMA FINAL DEL MODO DESAFÍO (QUIZ)
+       ========================================================================== -->
+  <div id="diploma-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="blueprint-card blueprint-border-corner max-w-lg w-full rounded-2xl p-6 text-center border-2 border-amber-400 shadow-[0_0_40px_rgba(251,191,36,0.3)]">
+      <div class="w-16 h-16 mx-auto rounded-full bg-amber-400/20 border-2 border-amber-400 flex items-center justify-center text-3xl mb-3">
+        🏅
+      </div>
+      <span class="font-tech text-xs uppercase tracking-widest text-sky-400">
+        CERTIFICADO OFICIAL DE EXPLORACIÓN ESPACIAL
+      </span>
+      <h2 class="text-2xl font-bold text-white mt-1">
+        ¡Misión Completada!
+      </h2>
+      <p id="diploma-rank" class="font-tech text-sm font-bold text-amber-300 mt-1">
+        RANGO: INGENIERO/A JUNIOR DE LA NASA
+      </p>
+      
+      <div class="my-4 p-4 bg-slate-900/90 rounded-xl border border-sky-400/30">
+        <p class="text-xs text-slate-400 font-tech uppercase">Puntuación Final Obtenida</p>
+        <p id="diploma-score" class="text-3xl font-bold font-tech text-emerald-400 mt-1">8 / 8</p>
+        <p id="diploma-message" class="text-xs sm:text-sm text-slate-300 mt-2">
+          Has demostrado un dominio excelente de la arquitectura aeroespacial de la sonda Voyager 2.
+        </p>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-2.5 justify-center">
+        <button onclick="closeDiplomaAndRestart()" class="font-tech text-xs sm:text-sm px-4 py-2.5 rounded-lg bg-amber-400 text-slate-950 font-bold hover:bg-amber-300 transition">
+          ↻ Repetir Desafío
+        </button>
+        <button onclick="closeDiplomaToExplore()" class="font-tech text-xs sm:text-sm px-4 py-2.5 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-400/50 hover:bg-sky-500/30 transition">
+          🔍 Volver al Plano
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PIE DE PÁGINA EDUCATIVO -->
+  <footer class="border-t border-sky-400/20 mt-8 py-4 text-center font-tech text-[11px] text-slate-400">
+    <p>RECURSO EDUCATIVO INTERACTIVO DE TECNOLOGÍA E INGENIERÍA AEROESPACIAL • EDUCACIÓN SECUNDARIA</p>
+    <p class="mt-0.5 text-slate-500">Basado en la arquitectura histórica de la misión NASA / JPL Voyager 2 (1977)</p>
+  </footer>
+
+  <!-- ==========================================================================
+       LÓGICA INTERACTIVA EN JAVASCRIPT (VANILLA JS - AUTOCONTENIDO)
+       ========================================================================== -->
+  <script>
+    /**
+     * BASE DE DATOS DEL DESPIECE TÉCNICO DE LA VOYAGER 2
+     * Contiene los 16 elementos divididos en sus secciones correspondientes,
+     * coordenadas (x, y) en el plano SVG, términos NASA, explicaciones y datos curiosos.
+     */
+    const VOYAGER_COMPONENTS = [
+      // --- SECCIÓN A: COMPONENTES DE LA SONDA ---
+      {
+        id: 1,
+        section: 'A',
+        category: 'A. Componentes de la Sonda',
+        name: 'Antena de Alta Ganancia',
+        nasaTerm: 'High-Gain Antenna (HGA) — Plato parabólico de 3.7 m',
+        x: 245,
+        y: 162,
+        description: 'Es el enorme plato parabólico blanco de 3.7 metros de diámetro que corona la nave. Funciona como un reflector que concentra las ondas de radio en un haz muy estrecho para enviar datos e imágenes hacia la Tierra desde miles de millones de kilómetros.',
+        funFact: 'La señal de radio de la Voyager 2 tarda más de 19 horas en viajar hasta la Tierra a la velocidad de la luz, y llega tan débil que las antenas de la NASA deben medirla en trillones de vatios.'
+      },
+      {
+        id: 2,
+        section: 'A',
+        category: 'A. Componentes de la Sonda',
+        name: 'Bus Decagonal',
+        nasaTerm: 'Decagonal Bus / Main Electronics Body',
+        x: 350,
+        y: 250,
+        description: 'Es el cuerpo central de la sonda con forma de prisma de 10 lados (decágono). En su interior protegido se alojan los tres ordenadores de a bordo, los sistemas de radio, el tanque de combustible y la electrónica vital.',
+        funFact: '¡Los ordenadores de la Voyager 2 tienen solo unos 69 kilobytes de memoria total! Eso es cientos de miles de veces menos memoria que un teléfono móvil actual.'
+      },
+      {
+        id: 3,
+        section: 'A',
+        category: 'A. Componentes de la Sonda',
+        name: 'Plataforma de Escaneo',
+        nasaTerm: 'Scan Platform (Articulated Instrument Boom)',
+        x: 472,
+        y: 212,
+        description: 'Es un brazo articulado motorizado situado en un extremo de la estructura. Sostiene las cámaras de televisión (gran angular y teleobjetivo) y los espectrómetros, permitiéndoles apuntar hacia los planetas sin tener que girar toda la nave.',
+        funFact: 'Gracias a esta plataforma móvil, la Voyager 2 pudo tomar las únicas fotografías cercanas que existen de los planetas Urano (1986) y Neptuno (1989).'
+      },
+      {
+        id: 4,
+        section: 'A',
+        category: 'A. Componentes de la Sonda',
+        name: 'Detector de Partículas',
+        nasaTerm: 'LECP Detector (Low-Energy Charged Particles)',
+        x: 422,
+        y: 286,
+        description: 'Instrumento científico diseñado para capturar y medir la velocidad, dirección y composición de iones, electrones y rayos cósmicos en los campos magnéticos de los planetas gigantes y el espacio interestelar.',
+        funFact: 'Este detector fue clave para confirmar en noviembre de 2018 que la Voyager 2 había cruzado la heliopausa y entrado oficialmente en el espacio interestelar.'
+      },
+      {
+        id: 5,
+        section: 'A',
+        category: 'A. Componentes de la Sonda',
+        name: 'Generadores Termoeléctricos (RTG)',
+        nasaTerm: 'MHW-RTG (Radioisotope Thermoelectric Generators)',
+        x: 220,
+        y: 345,
+        description: 'Son tres cilindros montados en un brazo lateral que generan electricidad mediante el calor producido por la desintegración natural del plutonio-238. Son indispensables porque lejos del Sol los paneles solares no funcionan.',
+        funFact: 'Al despegar en 1977 generaban unos 470 vatios (como unas 5 bombillas antiguas). Hoy producen menos de la mitad, por lo que los ingenieros apagan calentadores para ahorrar energía.'
+      },
+      {
+        id: 6,
+        section: 'A',
+        category: 'A. Componentes de la Sonda',
+        name: 'Mantas Térmicas',
+        nasaTerm: 'MLI (Multi-Layer Insulation Blankets)',
+        x: 350,
+        y: 358,
+        description: 'Capas de láminas metálicas ultrafinas (kapton aluminizado y mylar dorado/plateado) que envuelven la sonda como un termo espacial para evitar que sus instrumentos se congelen a -270 °C o se sobrecalienten.',
+        funFact: 'Además de aislar del frío extremo, estas mantas protegen los cables delicados contra impactos de micrometeoritos del tamaño de un grano de polvo.'
+      },
+      {
+        id: 7,
+        section: 'A',
+        category: 'A. Componentes de la Sonda',
+        name: 'Propulsores de Hidracina',
+        nasaTerm: 'Hydrazine Attitude Control Thrusters',
+        x: 268,
+        y: 388,
+        description: 'Conjunto de pequeños motores cohete que expulsan breves ráfagas de gas hidracina para girar ligeramente la sonda en los tres ejes y mantener su antena siempre apuntando con precisión hacia la Tierra.',
+        funFact: 'Cada impulso dura apenas unas milésimas de segundo. Si la antena se desviara tan solo 1 grado, perderíamos la comunicación con la nave.'
+      },
+      {
+        id: 8,
+        section: 'A',
+        category: 'A. Componentes de la Sonda',
+        name: 'Antena de Baja Ganancia',
+        nasaTerm: 'Low-Gain Antenna (LGA) / S-Band Sub-reflector',
+        x: 350,
+        y: 92,
+        description: 'Pequeña antena omnidireccional situada en la punta del trípode sobre el plato principal. Permite recibir órdenes desde la Tierra incluso si la nave pierde temporalmente su orientación.',
+        funFact: 'Durante las primeras semanas tras el lanzamiento, cuando la Voyager 2 aún estaba cerca de la Tierra, esta pequeña antena era suficiente para comunicarse.'
+      },
+
+      // --- SECCIÓN B: SISTEMAS DE SOPORTE Y ENSAMBLAJE ---
+      {
+        id: 9,
+        section: 'B',
+        category: 'B. Soporte y Ensamblaje',
+        name: 'Soporte de Transporte',
+        nasaTerm: 'Handling & Assembly Fixture (Dolly)',
+        x: 350,
+        y: 484,
+        description: 'Plataforma estructural móvil equipada con ruedas industriales de alta precisión diseñada para sostener y desplazar con seguridad la sonda dentro de las instalaciones de montaje y pruebas.',
+        funFact: 'La Voyager 2 nunca tuvo que soportar su propio peso en el espacio, por lo que en la Tierra necesitaba este robusto carro para no deformar sus finos puntales.'
+      },
+      {
+        id: 10,
+        section: 'B',
+        category: 'B. Soporte y Ensamblaje',
+        name: 'Adaptador de Acoplamiento',
+        nasaTerm: 'Payload Adapter / Propulsion Module Truss',
+        x: 350,
+        y: 432,
+        description: 'Anillo estructural troncocónico situado en la base de la nave que servía de interfaz mecánica para sujetar firmemente la Voyager 2 en la punta del cohete lanzador Titán IIIE-Centaur.',
+        funFact: 'Tras alcanzar la velocidad de escape de la Tierra, unos pequeños pernos explosivos separaron la sonda de este adaptador para iniciar su viaje solitario.'
+      },
+      {
+        id: 11,
+        section: 'B',
+        category: 'B. Soporte y Ensamblaje',
+        name: 'Amortiguadores y Topes',
+        nasaTerm: 'Shock Mounts & Wheel Safety Fixtures',
+        x: 205,
+        y: 515,
+        description: 'Sistemas de absorción de vibraciones y calzos de bloqueo en las ruedas que inmovilizan el soporte y protegen la delicada óptica de la sonda frente a golpes o temblores en el hangar.',
+        funFact: 'Antes de viajar al espacio, la sonda fue sometida en este soporte a pruebas acústicas y de vibración extrema que simulaban el rugido del lanzamiento.'
+      },
+
+      // --- SECCIÓN C: ENTORNO DEL HANGAR / SALA BLANCA ---
+      {
+        id: 12,
+        section: 'C',
+        category: 'C. Entorno Sala Blanca',
+        name: 'Personal Técnico (EPI)',
+        nasaTerm: 'Cleanroom Technicians / Engineers in Bunny Suits',
+        x: 588,
+        y: 455,
+        description: 'Ingenieros y técnicos especializados equipados con trajes integrales estériles (llamados "bunny suits"), gorros, guantes y mascarillas para evitar que caiga piel, cabello o bacterias sobre la nave.',
+        funFact: 'La protección planetaria es una norma estricta de la NASA: se evita llevar microbios terrestres para no contaminar posibles océanos subterráneos en lunas como Europa o Encélado.'
+      },
+      {
+        id: 13,
+        section: 'C',
+        category: 'C. Entorno Sala Blanca',
+        name: 'Escalera de Acceso',
+        nasaTerm: 'Mobile Cleanroom Access Platform & Ladder',
+        x: 515,
+        y: 345,
+        description: 'Escalera metálica móvil de aluminio anodizado (que no suelta partículas de pintura) utilizada por los técnicos para inspeccionar la plataforma de escaneo y el borde de la antena superior.',
+        funFact: 'Todas las herramientas utilizadas sobre estas escaleras estaban atadas con cordones de seguridad para evitar que una llave inglesa cayera sobre la sonda.'
+      },
+      {
+        id: 14,
+        section: 'C',
+        category: 'C. Entorno Sala Blanca',
+        name: 'Puerta del Hangar',
+        nasaTerm: 'Airlock High-Bay Cleanroom Door',
+        x: 650,
+        y: 260,
+        description: 'Compuerta hermética de gran altura que sella la sala limpia del exterior. Mantiene una ligera sobrepresión de aire filtrado para que, al abrirse, el aire salga hacia fuera y nunca entre polvo.',
+        funFact: 'El aire dentro de esta sala se filtra cientos de veces por hora mediante filtros HEPA, logrando un ambiente miles de veces más limpio que un quirófano.'
+      },
+      {
+        id: 15,
+        section: 'C',
+        category: 'C. Entorno Sala Blanca',
+        name: 'Iluminación y Control',
+        nasaTerm: 'Cleanroom Lighting & Environmental Sensors',
+        x: 766,
+        y: 235,
+        description: 'Focos industriales sellados y paneles de sensores en pared que monitorizan constantemente la temperatura, la humedad relativa y el conteo de partículas microscópicas en suspensión.',
+        funFact: 'Si la humedad del hangar subiera demasiado, podría producirse condensación sobre los espejos de las cámaras o descargas electrostáticas peligrosas.'
+      },
+      {
+        id: 16,
+        section: 'C',
+        category: 'C. Entorno Sala Blanca',
+        name: 'Conductos y Cables',
+        nasaTerm: 'Ground Support Telemetry & Umbilical Cables',
+        x: 615,
+        y: 510,
+        description: 'Cables umbilicales de telemetría y alimentación externa conectados temporalmente a la nave durante las pruebas en tierra para comprobar sus circuitos sin gastar su combustible ni sus baterías.',
+        funFact: 'Justo segundos antes del despegue en Cabo Cañaveral, estos cables umbilicales se desconectan automáticamente de la nave.'
+      }
+    ];
+
+    /**
+     * BANCO DE PREGUNTAS PARA EL MODO DESAFÍO (QUIZ INTERACTIVO)
+     * Combina retos de localización visual en el plano SVG y preguntas conceptuales.
+     */
+    const QUIZ_QUESTIONS = [
+      {
+        type: 'hotspot',
+        question: '1. Localiza en el plano el componente que genera electricidad usando plutonio-238 lejos del Sol.',
+        hint: 'Haz clic en el número correspondiente (1-16) sobre el plano SVG o en las listas laterales.',
+        targetId: 5,
+        explanation: '¡Exacto! Son los Generadores Termoeléctricos de Radioisótopos (RTG #5). En Júpiter, Saturno, Urano y Neptuno la luz solar es demasiado débil para usar paneles solares.'
+      },
+      {
+        type: 'hotspot',
+        question: '2. ¿Qué elemento permite a la Voyager 2 enviar fotos y datos a la Tierra desde el espacio interestelar?',
+        hint: 'Busca el gran plato parabólico blanco de 3.7 metros en la parte superior.',
+        targetId: 1,
+        explanation: '¡Correcto! La Antena de Alta Ganancia (#1) concentra las ondas de radio hacia la Tierra como un potente reflector.'
+      },
+      {
+        type: 'multiple',
+        question: '3. ¿Por qué los ingenieros en la Sala Blanca visten trajes blancos estériles (#12)?',
+        options: [
+          'Para protegerse de la radiación solar del hangar',
+          'Para evitar contaminar la sonda con polvo o microbios terrestres',
+          'Porque es el uniforme obligatorio de todos los pilotos',
+          'Para soportar temperaturas bajo cero en el taller'
+        ],
+        correctIndex: 1,
+        explanation: '¡Muy bien! La limpieza extrema evita fallos electrónicos por polvo y protege otros mundos de ser contaminados por bacterias de la Tierra.'
+      },
+      {
+        type: 'hotspot',
+        question: '4. Señala en el plano el brazo articulado que sostiene las cámaras y espectrómetros científicos.',
+        hint: 'Está situado a la derecha del Bus Decagonal, apuntando hacia fuera.',
+        targetId: 3,
+        explanation: '¡Genial! La Plataforma de Escaneo (#3) gira para apuntar las cámaras hacia los planetas y lunas mientras la antena principal sigue mirando a la Tierra.'
+      },
+      {
+        type: 'hotspot',
+        question: '5. Identifica el componente que protege a la sonda del frío extremo (-270 °C) del espacio.',
+        hint: 'Observa el faldón dorado/plateado en la parte inferior del cuerpo de la sonda.',
+        targetId: 6,
+        explanation: '¡Perfecto! Las Mantas Térmicas multicapa (#6 - MLI) funcionan como un aislante térmico de alta tecnología.'
+      },
+      {
+        type: 'multiple',
+        question: '6. ¿Dónde viaja guardado el famoso "Disco de Oro" con sonidos e imágenes de la Tierra?',
+        options: [
+          'En el exterior del Bus Decagonal (#2)',
+          'Dentro de una rueda del Soporte de Transporte (#9)',
+          'En la punta de la Escalera de Acceso (#13)',
+          'Dentro del tanque de hidracina'
+        ],
+        correctIndex: 0,
+        explanation: '¡Así es! El Disco de Oro (Golden Record) va fijado al lateral del Bus Decagonal (#2) protegido por una cubierta de aluminio.'
+      },
+      {
+        type: 'hotspot',
+        question: '7. Localiza el anillo estructural que unía la sonda Voyager 2 al cohete lanzador Titán IIIE.',
+        hint: 'Se encuentra justo entre la base dorada de la sonda y el carro de transporte.',
+        targetId: 10,
+        explanation: '¡Excelente! El Adaptador de Acoplamiento (#10) soportó toda la aceleración del despegue antes de separarse en el espacio.'
+      },
+      {
+        type: 'multiple',
+        question: '8. ¿Cuál es el diámetro real de la Antena de Alta Ganancia de la Voyager 2?',
+        options: [
+          '1.20 metros',
+          '3.70 metros',
+          '12.5 metros',
+          '0.85 metros'
+        ],
+        correctIndex: 1,
+        explanation: '¡Misión cumplida! El plato parabólico mide 3.70 metros de diámetro y la altura total de la sonda sobre su soporte es de unos 4.70 metros.'
+      }
+    ];
+
+    // ==========================================================================
+    // ESTADO GLOBAL DE LA APLICACIÓN
+    // ==========================================================================
+    let currentMode = 'explore'; // 'explore' | 'quiz'
+    let selectedComponentId = 1;
+    let quizIndex = 0;
+    let quizScore = 0;
+    let quizAnsweredCurrent = false;
+
+    // ==========================================================================
+    // INICIALIZACIÓN AL CARGAR LA PÁGINA
+    // ==========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      renderSideLists();
+      renderSvgHotspots();
+      selectComponent(1);
+    });
+
+    /**
+     * Renderiza las listas interactivas de las secciones A, B y C en los paneles laterales
+     */
+    function renderSideLists() {
+      const listA = document.getElementById('list-section-a');
+      const listB = document.getElementById('list-section-b');
+      const listC = document.getElementById('list-section-c');
+
+      listA.innerHTML = '';
+      listB.innerHTML = '';
+      listC.innerHTML = '';
+
+      VOYAGER_COMPONENTS.forEach(comp => {
+        const li = document.createElement('li');
+        li.innerHTML = `
+          <button id="menu-btn-${comp.id}" onclick="handleItemInteraction(${comp.id})"
+            class="w-full text-left px-2.5 py-2 rounded-lg border border-transparent hover:border-sky-400/40 hover:bg-sky-900/40 transition-all flex items-center gap-2.5 group">
+            <span id="menu-num-${comp.id}" class="font-tech text-xs font-bold w-6 h-6 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/40 flex items-center justify-center shrink-0 group-hover:bg-sky-400 group-hover:text-slate-950 transition">
+              ${comp.id}
+            </span>
+            <span class="text-xs sm:text-sm text-slate-200 group-hover:text-white font-medium truncate">
+              ${comp.name}
+            </span>
+          </button>
+        `;
+
+        if (comp.section === 'A') listA.appendChild(li);
+        else if (comp.section === 'B') listB.appendChild(li);
+        else if (comp.section === 'C') listC.appendChild(li);
+      });
+    }
+
+    /**
+     * Genera los puntos calientes (Hotspots 1-16) dentro del plano SVG
+     */
+    function renderSvgHotspots() {
+      const hotspotsLayer = document.getElementById('hotspots-layer');
+      hotspotsLayer.innerHTML = '';
+
+      VOYAGER_COMPONENTS.forEach(comp => {
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.setAttribute('id', `hotspot-${comp.id}`);
+        g.setAttribute('class', 'hotspot-group');
+        g.setAttribute('transform', `translate(${comp.x}, ${comp.y})`);
+        g.setAttribute('role', 'button');
+        g.setAttribute('tabindex', '0');
+        g.setAttribute('aria-label', `${comp.id}. ${comp.name}`);
+
+        // Eventos táctiles y de ratón
+        g.addEventListener('click', () => handleItemInteraction(comp.id));
+        g.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            handleItemInteraction(comp.id);
+          }
+        });
+
+        // Anillo pulsante exterior
+        const pulseCircle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        pulseCircle.setAttribute('r', '13');
+        pulseCircle.setAttribute('fill', 'none');
+        pulseCircle.setAttribute('stroke', '#38bdf8');
+        pulseCircle.setAttribute('stroke-width', '2');
+        pulseCircle.setAttribute('class', 'hotspot-pulse');
+
+        // Círculo sólido principal
+        const mainCircle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        mainCircle.setAttribute('r', '12');
+        mainCircle.setAttribute('fill', '#0a192f');
+        mainCircle.setAttribute('stroke', '#38bdf8');
+        mainCircle.setAttribute('stroke-width', '2');
+        mainCircle.setAttribute('class', 'hotspot-circle');
+
+        // Número identificador
+        const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        text.setAttribute('y', '4');
+        text.setAttribute('text-anchor', 'middle');
+        text.setAttribute('fill', '#38bdf8');
+        text.setAttribute('font-family', 'JetBrains Mono, monospace');
+        text.setAttribute('font-size', '11');
+        text.setAttribute('font-weight', 'bold');
+        text.setAttribute('class', 'hotspot-text');
+        text.textContent = comp.id;
+
+        g.appendChild(pulseCircle);
+        g.appendChild(mainCircle);
+        g.appendChild(text);
+        hotspotsLayer.appendChild(g);
+      });
+    }
+
+    /**
+     * Gestiona el clic en un elemento según el modo activo (Exploración o Quiz)
+     */
+    function handleItemInteraction(id) {
+      if (currentMode === 'explore') {
+        selectComponent(id);
+      } else if (currentMode === 'quiz') {
+        evaluateQuizHotspot(id);
+      }
+    }
+
+    /**
+     * Selecciona y resalta un componente (1-16), sincronizando SVG, listas y Ficha de Detalle
+     */
+    function selectComponent(id) {
+      selectedComponentId = id;
+      const comp = VOYAGER_COMPONENTS.find(c => c.id === id);
+      if (!comp) return;
+
+      // 1. Limpiar estados activos previos
+      document.querySelectorAll('.hotspot-group').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.svg-part').forEach(el => el.classList.remove('highlighted'));
+      VOYAGER_COMPONENTS.forEach(c => {
+        const btn = document.getElementById(`menu-btn-${c.id}`);
+        const num = document.getElementById(`menu-num-${c.id}`);
+        if (btn && num) {
+          btn.classList.remove('bg-sky-500/20', 'border-amber-400/70');
+          num.classList.remove('bg-amber-400', 'text-slate-950', 'border-amber-300');
+          num.classList.add('bg-sky-500/20', 'text-sky-300', 'border-sky-400/40');
+        }
+      });
+
+      // 2. Activar elemento actual en SVG
+      const activeHotspot = document.getElementById(`hotspot-${id}`);
+      if (activeHotspot) activeHotspot.classList.add('active');
+
+      const activeSvgPart = document.getElementById(`part-${id}`);
+      if (activeSvgPart) activeSvgPart.classList.add('highlighted');
+
+      // 3. Activar botón en menú lateral
+      const activeBtn = document.getElementById(`menu-btn-${id}`);
+      const activeNum = document.getElementById(`menu-num-${id}`);
+      if (activeBtn && activeNum) {
+        activeBtn.classList.add('bg-sky-500/20', 'border-amber-400/70');
+        activeNum.classList.remove('bg-sky-500/20', 'text-sky-300', 'border-sky-400/40');
+        activeNum.classList.add('bg-amber-400', 'text-slate-950', 'border-amber-300');
+      }
+
+      // 4. Actualizar la Ficha de Detalle Dinámica
+      document.getElementById('detail-badge').textContent = `COMPONENTE #${String(comp.id).padStart(2, '0')}`;
+      document.getElementById('detail-category').textContent = comp.category;
+      document.getElementById('detail-title').textContent = comp.name;
+      document.getElementById('detail-nasa-term').textContent = `Término NASA: ${comp.nasaTerm}`;
+      document.getElementById('detail-description').textContent = comp.description;
+      document.getElementById('detail-funfact').textContent = comp.funFact;
+    }
+
+    /**
+     * Navegación secuencial (Anterior / Siguiente) en la Ficha de Detalle
+     */
+    function navigateComponent(delta) {
+      let nextId = selectedComponentId + delta;
+      if (nextId > VOYAGER_COMPONENTS.length) nextId = 1;
+      if (nextId < 1) nextId = VOYAGER_COMPONENTS.length;
+      selectComponent(nextId);
+    }
+
+    // ==========================================================================
+    // LÓGICA DEL MODO DESAFÍO (QUIZ INTERACTIVO)
+    // ==========================================================================
+
+    /**
+     * Cambia entre 'explore' (Modo Exploración) y 'quiz' (Modo Desafío)
+     */
+    function switchMode(mode) {
+      currentMode = mode;
+      const btnExplore = document.getElementById('btn-mode-explore');
+      const btnQuiz = document.getElementById('btn-mode-quiz');
+      const quizBanner = document.getElementById('quiz-banner');
+
+      if (mode === 'explore') {
+        btnExplore.className = 'font-tech text-xs sm:text-sm px-3.5 py-2 rounded-lg font-semibold transition-all flex items-center gap-2 bg-sky-500 text-slate-950 shadow-[0_0_15px_rgba(56,189,248,0.4)]';
+        btnQuiz.className = 'font-tech text-xs sm:text-sm px-3.5 py-2 rounded-lg font-semibold transition-all flex items-center gap-2 text-sky-300 hover:bg-sky-950/80';
+        quizBanner.classList.add('hidden');
+        selectComponent(selectedComponentId);
+      } else {
+        btnQuiz.className = 'font-tech text-xs sm:text-sm px-3.5 py-2 rounded-lg font-semibold transition-all flex items-center gap-2 bg-amber-400 text-slate-950 shadow-[0_0_15px_rgba(251,191,36,0.4)]';
+        btnExplore.className = 'font-tech text-xs sm:text-sm px-3.5 py-2 rounded-lg font-semibold transition-all flex items-center gap-2 text-sky-300 hover:bg-sky-950/80';
+        quizBanner.classList.remove('hidden');
+        resetQuiz();
+      }
+    }
+
+    /**
+     * Reinicia el cuestionario desde la pregunta 1
+     */
+    function resetQuiz() {
+      quizIndex = 0;
+      quizScore = 0;
+      quizAnsweredCurrent = false;
+      updateQuizScoreUI();
+      loadQuizQuestion();
+    }
+
+    /**
+     * Carga la pregunta actual del Quiz en pantalla
+     */
+    function loadQuizQuestion() {
+      quizAnsweredCurrent = false;
+      const q = QUIZ_QUESTIONS[quizIndex];
+      const feedbackEl = document.getElementById('quiz-feedback');
+      const optionsContainer = document.getElementById('quiz-options-container');
+
+      feedbackEl.classList.add('hidden');
+      optionsContainer.innerHTML = '';
+
+      document.getElementById('quiz-progress-text').textContent = `Pregunta ${quizIndex + 1} de ${QUIZ_QUESTIONS.length}`;
+      document.getElementById('quiz-question-title').textContent = q.question;
+
+      if (q.type === 'hotspot') {
+        document.getElementById('quiz-instruction').textContent = `🎯 ${q.hint}`;
+      } else {
+        document.getElementById('quiz-instruction').textContent = '📋 Selecciona la respuesta correcta entre las siguientes opciones:';
+        q.options.forEach((optText, idx) => {
+          const btn = document.createElement('button');
+          btn.className = 'text-left p-3 rounded-lg bg-slate-900/90 border border-sky-400/35 hover:border-amber-400 hover:bg-sky-950 text-xs sm:text-sm text-slate-200 transition';
+          btn.innerHTML = `<span class="font-tech font-bold text-sky-400 mr-1.5">[${String.fromCharCode(65 + idx)}]</span> ${optText}`;
+          btn.onclick = () => evaluateQuizMultiple(idx, btn);
+          optionsContainer.appendChild(btn);
+        });
+      }
+    }
+
+    /**
+     * Evalúa una pregunta de tipo localización en el plano SVG
+     */
+    function evaluateQuizHotspot(clickedId) {
+      if (quizAnsweredCurrent) return;
+      const q = QUIZ_QUESTIONS[quizIndex];
+      if (q.type !== 'hotspot') return;
+
+      quizAnsweredCurrent = true;
+      selectComponent(clickedId);
+
+      const isCorrect = (clickedId === q.targetId);
+      if (isCorrect) {
+        quizScore++;
+        updateQuizScoreUI();
+      } else {
+        // Mostrar también el componente correcto
+        selectComponent(q.targetId);
+      }
+
+      showQuizFeedback(isCorrect, q.explanation);
+    }
+
+    /**
+     * Evalúa una pregunta de tipo opción múltiple
+     */
+    function evaluateQuizMultiple(selectedIdx, btnElement) {
+      if (quizAnsweredCurrent) return;
+      const q = QUIZ_QUESTIONS[quizIndex];
+      if (q.type !== 'multiple') return;
+
+      quizAnsweredCurrent = true;
+      const isCorrect = (selectedIdx === q.correctIndex);
+
+      const allButtons = document.getElementById('quiz-options-container').querySelectorAll('button');
+      allButtons.forEach((b, i) => {
+        b.disabled = true;
+        if (i === q.correctIndex) {
+          b.classList.add('border-emerald-400', 'bg-emerald-950/60', 'text-emerald-200');
+        } else if (i === selectedIdx && !isCorrect) {
+          b.classList.add('border-rose-400', 'bg-rose-950/60', 'text-rose-200');
+        }
+      });
+
+      if (isCorrect) {
+        quizScore++;
+        updateQuizScoreUI();
+      }
+
+      showQuizFeedback(isCorrect, q.explanation);
+    }
+
+    /**
+     * Muestra la retroalimentación educativa y el botón para avanzar a la siguiente pregunta
+     */
+    function showQuizFeedback(isCorrect, explanation) {
+      const feedbackEl = document.getElementById('quiz-feedback');
+      feedbackEl.classList.remove('hidden', 'bg-emerald-950/80', 'border-emerald-400', 'text-emerald-200', 'bg-rose-950/80', 'border-rose-400', 'text-rose-200');
+
+      if (isCorrect) {
+        feedbackEl.classList.add('bg-emerald-950/80', 'border', 'border-emerald-400', 'text-emerald-200');
+      } else {
+        feedbackEl.classList.add('bg-rose-950/80', 'border', 'border-rose-400', 'text-rose-200');
+      }
+
+      const isLast = (quizIndex === QUIZ_QUESTIONS.length - 1);
+      const nextBtnText = isLast ? '🏆 Ver Diploma Final' : 'Siguiente Pregunta ▶';
+
+      feedbackEl.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <strong class="block uppercase mb-0.5">${isCorrect ? '✅ ¡Respuesta Correcta!' : '❌ No exactamente — Pieza correcta resaltada en el plano'}</strong>
+            <span>${explanation}</span>
+          </div>
+          <button onclick="nextQuizStep()" class="shrink-0 font-tech text-xs px-4 py-2 rounded-lg bg-amber-400 text-slate-950 font-bold hover:bg-amber-300 transition">
+            ${nextBtnText}
+          </button>
+        </div>
+      `;
+    }
+
+    /**
+     * Avanza a la siguiente pregunta o abre el modal de diploma final
+     */
+    function nextQuizStep() {
+      if (quizIndex < QUIZ_QUESTIONS.length - 1) {
+        quizIndex++;
+        loadQuizQuestion();
+      } else {
+        showFinalDiploma();
+      }
+    }
+
+    function updateQuizScoreUI() {
+      document.getElementById('quiz-score').textContent = `${quizScore} / ${QUIZ_QUESTIONS.length}`;
+    }
+
+    /**
+     * Muestra el diploma final con rango personalizado según la puntuación
+     */
+    function showFinalDiploma() {
+      const modal = document.getElementById('diploma-modal');
+      document.getElementById('diploma-score').textContent = `${quizScore} / ${QUIZ_QUESTIONS.length}`;
+
+      let rank = 'CADETE ESPACIAL EN PRÁCTICAS';
+      let msg = '¡Buen comienzo! Te recomendamos repasar el plano interactivo en el Modo Exploración para dominar todos los sistemas.';
+
+      if (quizScore >= 7) {
+        rank = 'RANGO: INGENIERO/A JEFE DE MISIÓN NASA';
+        msg = '¡Extraordinario! Conoces cada tornillo, sensor y sistema energético de la Voyager 2 como un auténtico ingeniero del Jet Propulsion Laboratory.';
+      } else if (quizScore >= 5) {
+        rank = 'RANGO: INGENIERO/A JUNIOR DE LA NASA';
+        msg = '¡Gran trabajo! Comprendes muy bien cómo funciona la sonda más lejana de la humanidad y cómo se preparó en la sala limpia.';
+      }
+
+      document.getElementById('diploma-rank').textContent = rank;
+      document.getElementById('diploma-message').textContent = msg;
+      modal.classList.remove('hidden');
+    }
+
+    function closeDiplomaAndRestart() {
+      document.getElementById('diploma-modal').classList.add('hidden');
+      resetQuiz();
+    }
+
+    function closeDiplomaToExplore() {
+      document.getElementById('diploma-modal').classList.add('hidden');
+      switchMode('explore');
+    }
+  </script>
+</body>
+</html>
